@@ -1,0 +1,21 @@
+const express = require("express")
+const authcontroller = require("../controller/auth.controller")
+const authMiddleware = require("../middleware/auth.middlewer")
+const { route } = require("./route.category")
+
+
+
+const router = express.Router()
+
+
+
+router.post("/registeradmin", authMiddleware.authAdmin, authcontroller.registerAdmin)
+router.post("/registeruser", authcontroller.ragisteruser)
+router.post("/login", authcontroller.userLogin)
+router.put("/update-password",authMiddleware.authuser,authcontroller.updatePassword)
+
+
+router.get("/profile",authMiddleware.authuser,authcontroller.profile)
+
+
+module.exports = router
