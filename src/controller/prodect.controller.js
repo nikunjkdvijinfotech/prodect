@@ -86,7 +86,7 @@ async function show(req, res) {
 }
 
 
-
+//delete  prodect
 
 async function deleteProdect(req, res) {
 
@@ -109,11 +109,35 @@ async function deleteProdect(req, res) {
     }
 }
 
+//update prodect.
 
 async function updateProdect(req, res) {
 
     const { id } = req.params;
 
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).send({ message: "id invalid ,pls valid input" })
+    }
+    try {
+        const prodect = await prodectmodel.findById(id)
+
+        if (!prodect) {
+            return res.status(404).send({ message: "data not found." })
+        }
+        const { name, price, stock, status } = req.body;
+
+        if (name!==undefined) prodect.name = name;
+        if (price!==undefined) prodect.price = price;
+        if (stock!==undefined) prodect.stock = stock;
+        if(status!==undefined)prodect.status=status;
+
+        await prodect.save();
+        return res.status(200).send({ message: "data update..",prodect })
+        
+    } catch (error) {
+        return res.status(500).send({ message: "internol error", error })
+
+    }
 
 }
 

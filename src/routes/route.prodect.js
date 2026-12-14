@@ -8,6 +8,7 @@ const uplod=require("../middleware/uplod.middleware")
 router.post("/post",auth.authAdmin,uplod.single("file"),prodectController.post)
 router.get("/get/:id",prodectController.show)
 router.delete("/delete/:id",auth.authAdmin,prodectController.deleteProdect)
+router.patch("/update/:id",auth.authAdmin,prodectController.updateProdect)
 
 
 
