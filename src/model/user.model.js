@@ -29,7 +29,12 @@ const userShema = new mongoose.Schema({
         type: Boolean,
         default: true
     },
-
+    otp: {
+        type: String
+    },
+resetOtpExpire:{
+    type:Date
+},
 
 
 })
