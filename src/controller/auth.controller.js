@@ -1,7 +1,7 @@
 const userModel = require("../model/user.model")
 const bcrypt = require("bcrypt")
 const jwt = require("jsonwebtoken")
-
+const crypto = require("crypto")
 
 // registerAdmin
 
@@ -173,7 +173,7 @@ async function updatePassword(req, res) {
 async function profile(req, res) {
 
     try {
-        const user =await userModel.findById(req.user.id).select("-password");
+        const user = await userModel.findById(req.user.id).select("-password");
 
         if (!user) {
             return res.status(404).send({ message: "user not found" })
@@ -192,4 +192,36 @@ async function profile(req, res) {
 
 
 
-module.exports = { registerAdmin, userLogin, ragisteruser, updatePassword ,profile}
+async function forgatePasword(req, res) {
+    const { email } = req.body;
+
+
+    try {
+        if (!email) {
+            return res.status(400).send({ message: "Email is  required." })
+        }
+
+        const user = userModel.findOne({ email });
+        if (!user) {
+            return res.status(404).send({ message: "user not found." })
+        }
+
+
+        const otp = crypto.randomInt(100000, 100000).toString()
+        user.resetOtpExpire = Date.now() + 5 * 60 * 1000;
+        await user.save
+
+        return res.status(200).send({ message: "otp successfully send.", otp })
+
+    } catch (error) {
+        return res.status(500).send({ message: "internol error.", error })
+    }
+}
+
+async function verifyotp(req,res) {
+ 
+    
+}
+
+
+module.exports = { registerAdmin, userLogin, ragisteruser, updatePassword,forgatePasword,verifyotp }
