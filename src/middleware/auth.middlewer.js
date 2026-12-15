@@ -17,6 +17,12 @@ async function authAdmin(req, res, next) {
         }
 
         req.user = decoded
+
+        const session =sessionModel.findOne({token})
+
+        if(!session ||session.expiresAt){
+            return res.status(400).send({message:"Session expired or logged out."})
+        }
         next();
     } catch (error) {
         return res.status(401).send({ message: "invalid  token", error })
@@ -33,14 +39,15 @@ async function authuser(req, res, next) {
 
 
     if (!token) {
-        return res.status(401).send({ message: "you dont have account." })
+        return res.status(401).send({ message: "you dont have token." })
     }
     try {
         const decoded = jwt.verify(token, process.env.JWT_PRIVET_KEY);
         req.user = decoded;
+
+
         const session = await sessionModel.findOne({ token });
 
-        
         if (!session || session.expiresAt < Date.now()) {
             return res.status(401).send({ message: "Session expired or logged out." });
         }
