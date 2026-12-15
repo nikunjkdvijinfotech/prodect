@@ -1,0 +1,46 @@
+const mongoose = require("mongoose")
+
+const orderItemSchema = new mongoose.Schema({
+    product: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "prodect",
+        required: true,
+    },
+    quantity: {
+        type: Number,
+        required: true,
+        min: 1,
+        default: 1,
+    },
+    price: {
+        type: Number,
+        required: true,
+    },
+});
+
+
+
+const oderSchema = new mongoose.Schema({
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "user",
+        required: true
+    },
+    items: [orderItemSchema],
+    totalAmount: {
+        type: Number,
+        required: true
+    },
+    address: {
+        type: String,
+        require: true,
+        trim: true
+    },
+    status: {
+        type: String,
+        enum: ["pending", "confirmed", "shipped", "delivered", "cancelled"],
+        default: "pending"
+    }
+})
+const oderModel=mongoose.model("oder",oderSchema)
+module.exports=oderModel
