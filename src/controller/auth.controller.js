@@ -123,10 +123,16 @@ async function userLogin(req, res) {
     const token = jwt.sign({
         id: user._id,
         role: user.role
-    }, process.env.JWT_PRIVET_KEY)
+    }, process.env.JWT_PRIVET_KEY,
+        { expiresIn: "1d" }
+    );
 
+    await sessionModel.create ({
+         userid:user._id,
+         token:token,
+         expiresAt:Date.now()+24*60*60*1000
+    })
     //  res.cookise.tpken
-
 
     return res.status(200).send({ message: "login ", token })
 }
@@ -251,7 +257,7 @@ async function verifyotp(req, res) {
     }
 }
 
-//change password
+
 async function changePassword(req, res) {
     try {
         const { token } = req.body || {};

@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken")
-
+const sessionModel = require("../model/session.model")
 
 // /onliy use admin
 
@@ -8,7 +8,7 @@ async function authAdmin(req, res, next) {
     const token = tokoon.substring(7);
 
     if (!token) {
-        return res.status(401).send({ message: "you are not admin,so you can't create account" })
+        return res.status(401).send({ message: "token require." })
     }
     try {
         const decoded = jwt.verify(token, process.env.JWT_PRIVET_KEY)
@@ -28,27 +28,45 @@ async function authAdmin(req, res, next) {
 
 async function authuser(req, res, next) {
 
-    const to=req.headers.authorization;
-    const token=to.substring(7);
+    const to = req.headers.authorization;
+    const token = to.substring(7);
 
 
-    if(!token){
-        return res.status(401).send({message:"uou dont have account."})
+    if (!token) {
+        return res.status(401).send({ message: "you dont have account." })
     }
-
     try {
+        const decoded = jwt.verify(token, process.env.JWT_PRIVET_KEY);
+        req.user = decoded;
+        next();
 
-     const decoded =jwt.verify(token,process.env.JWT_PRIVET_KEY)   ;
-     req.user=decoded;
-     next();
 
-        
     } catch (error) {
-        
-        return res.status(401).send({message:"token invalid",error})
+
+        return res.status(401).send({ message: "token invalid", error })
     }
 
-}    
-    module.exports = { authAdmin, authuser }
-    
-    
+}
+
+
+//session 
+
+async function authSession(req, res, next) {
+    try {
+        const to = req.headers.authorization;
+        if (!to) {
+            return res.status(400).send({ message: "token require" })
+        }
+        const token = to.substring(7);
+
+        const session = await sessionModel.findone({ token })
+
+        next()
+    } catch (error) {
+        return res.status(500).semd({ message: "internol error" })
+
+    }
+}
+
+module.exports = { authAdmin, authuser, authSession }
+
