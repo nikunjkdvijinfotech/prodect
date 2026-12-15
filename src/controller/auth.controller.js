@@ -306,6 +306,7 @@ async function changePassword(req, res) {
     }
 }
 
+//logout
 
 async function logout(req, res) {
 
@@ -319,7 +320,7 @@ async function logout(req, res) {
             query = { token: req.token };
         }
 
-        const deleted = await sessionModel.findOneAndDelete({ query });
+        const deleted = await sessionModel.findOneAndDelete( query);
         if (!deleted) {
             return res.status(404).send({ message: "session not found." })
         }

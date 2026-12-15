@@ -21,7 +21,7 @@ router.put("/update-password",authMiddleware.authuser,authcontroller.updatePassw
 router.post("/forgatePassword",authcontroller.forgatePasword);
 router.post("/verify-otp",authcontroller.verifyotp);
 router.post("/change-password",authcontroller.changePassword);
-
+router.post("/logout",authMiddleware.authuser,authcontroller.logout);
 
 
 module.exports = router
