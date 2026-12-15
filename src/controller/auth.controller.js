@@ -170,58 +170,124 @@ async function updatePassword(req, res) {
 
 //  watch profile
 
-async function profile(req, res) {
+// async function profile(req, res) {
 
-    try {
-        const user = await userModel.findById(req.user.id).select("-password");
+//     try {
+//         const user = await userModel.findById(req.user.id).select("-password");
 
-        if (!user) {
-            return res.status(404).send({ message: "user not found" })
-        }
+//         if (!user) {
+//             return res.status(404).send({ message: "user not found" })
+//         }
 
-        res.status(200).send({ user });
-
-
-    } catch (error) {
-        return res.status(500).send({ message: "server error...", error })
-    }
-}
+//         res.status(200).send({ user });
 
 
+//     } catch (error) {
+//         return res.status(500).send({ message: "server error...", error })
+//     }
+// }
 
-
-
+//forgatepassword
 
 async function forgatePasword(req, res) {
-    const { email } = req.body;
-
-
     try {
+        const { email } = req.body || {};
         if (!email) {
             return res.status(400).send({ message: "Email is  required." })
         }
 
-        const user = userModel.findOne({ email });
+        const user = await userModel.findOne({ email });
         if (!user) {
-            return res.status(404).send({ message: "user not found." })
+            // 404 nahi, same 200 message — jethi attacker ne khabar na pade!
+            return res.status(200).send({
+                message: "If this email is registered, OTP has been sent."
+            });
         }
 
-
-        const otp = crypto.randomInt(100000, 100000).toString()
+        const otp = crypto.randomInt(100000, 1000000).toString();
+        user.otp = otp;
         user.resetOtpExpire = Date.now() + 5 * 60 * 1000;
-        await user.save
+        await user.save();
 
-        return res.status(200).send({ message: "otp successfully send.", otp })
+        return res.status(200).send({
+            message: "If this email is registered, OTP has been sent.",
+            otp
+        });
 
     } catch (error) {
         return res.status(500).send({ message: "internol error.", error })
     }
 }
 
-async function verifyotp(req,res) {
- 
-    
+async function verifyotp(req, res) {
+    try {
+        const { email, otp } = req.body;
+        if (!email || !otp) {
+            return res.status(400).send({ message: "email and otp require." })
+        }
+        const user = await userModel.findOne({ email })
+        if (!user) {
+            return res.status(404).send({ message: "user not found.;" })
+        }
+
+        if (user.otp !== String(otp)) {
+            return res.status(400).send({ message: " invalid OTP." })
+        }
+        if (user.resetOtpExpire < Date.now()) {
+            return res.status(400).send({ message: "OTP expired." })
+        }
+        user.otp = undefined;
+        user.resetOtpExpire = undefined;
+        await user.save();
+
+        const resetToken = jwt.sign({
+            id: user._id,
+            purpose: "reset-password"
+        }, process.env.JWT_PRIVET_KEY, { expiresIn: "5m" })
+
+        return res.status(200).send({ message: "Otp verified", resetToken });
+
+    }
+    catch (error) {
+        return res.status(500).send({ message: "internol error", error })
+    }
+}
+
+async function changePassword(req, res) {
+    try {
+        const Token = req.headers.authorization;
+        if (!Token || !Token.startsWith("Bearer ")) {
+            return res.status(401).send({ message: "Reset token require." });
+        }
+        const token = Token.substring(7);
+
+        const decoded = jwt.verify(token, process.env.JWT_PRIVET_KEY);
+        if (decoded.purpose !== "reset-password") {
+            return res.status(401).send({ message: "Invalid reset token." });
+        }
+
+        const { newpassword } = req.body || {};
+        if (!newpassword) {
+            return res.status(400).send({ message: "password require." });
+        }
+
+        const user = await userModel.findById(decoded.id);
+        if (!user) {
+            return res.status(404).send({ message: "user not found." });
+        }
+
+        user.password = await bcrypt.hash(newpassword, 10);
+        await user.save();
+
+        return res.status(200).send({ message: "password change successfully!" });
+    } catch (error) {
+        if (error.name === "TokenExpiredError" || error.name === "JsonWebTokenError") {
+            return res.status(401).send({ message: "Invalid or expired token." });
+        }
+        return res.status(500).send({ message: "internol error.", error });
+    }
 }
 
 
-module.exports = { registerAdmin, userLogin, ragisteruser, updatePassword,forgatePasword,verifyotp }
+
+module.exports = { registerAdmin, userLogin, ragisteruser, updatePassword, profile, forgatePasword, verifyotp, changePassword }
