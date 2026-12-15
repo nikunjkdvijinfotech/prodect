@@ -2,7 +2,9 @@ const userModel = require("../model/user.model")
 const bcrypt = require("bcrypt")
 const jwt = require("jsonwebtoken")
 const crypto = require("crypto")
-const sessionModel=require("../model/session.model")
+const sessionModel = require("../model/session.model")
+const mongoose = require("mongoose")
+const { query } = require("../routes/route.category")
 
 // registerAdmin
 
@@ -128,10 +130,10 @@ async function userLogin(req, res) {
         { expiresIn: "1d" }
     );
 
-    await sessionModel.create ({
-         userid:user._id,
-         token:token,
-         expiresAt:Date.now()+24*60*60*1000
+    await sessionModel.create({
+        userid: user._id,
+        token: token,
+        expiresAt: Date.now() + 24 * 60 * 60 * 1000
     })
     //  res.cookise.tpken
 
@@ -305,5 +307,29 @@ async function changePassword(req, res) {
 }
 
 
+async function logout(req, res) {
 
-module.exports = { registerAdmin, userLogin, ragisteruser, updatePassword, forgatePasword, verifyotp, changePassword }
+    try {
+        const { sessionid, } = req.body
+        let query;
+        if (sessionid) {
+            query = { _id: sessionid, userid: req.user.id }
+        }
+        else {
+            query = { token: req.token };
+        }
+
+        const deleted = await sessionModel.findOneAndDelete({ query });
+        if (!deleted) {
+            return res.status(404).send({ message: "session not found." })
+        }
+        return res.status(200).send({ message: "session deleted." })
+
+    } catch (error) {
+        return res.status(500).send({ message: "internel error", error })
+
+    }
+}
+
+
+module.exports = { registerAdmin, userLogin, ragisteruser, updatePassword, forgatePasword, verifyotp, changePassword, logout }

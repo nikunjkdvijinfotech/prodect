@@ -29,6 +29,7 @@ async function authuser(req, res, next) {
     try {
         const decoded = jwt.verify(token, process.env.JWT_PRIVET_KEY);
         req.user = decoded;
+        req.token=token;
 
         // session check (token valid che ke nay /expariy
         //  che ke nay te chack kare)
