@@ -19,3 +19,5 @@ const sessionSchema = new mongoose.Schema({
 
 
 const sessionModel=mongoose.model("session",sessionSchema);
+
+module.exports=sessionModel
