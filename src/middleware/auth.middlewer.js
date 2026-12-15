@@ -38,6 +38,13 @@ async function authuser(req, res, next) {
     try {
         const decoded = jwt.verify(token, process.env.JWT_PRIVET_KEY);
         req.user = decoded;
+        const session = await sessionModel.findOne({ token });
+
+        
+        if (!session || session.expiresAt < Date.now()) {
+            return res.status(401).send({ message: "Session expired or logged out." });
+        }
+
         next();
 
 
@@ -49,24 +56,6 @@ async function authuser(req, res, next) {
 }
 
 
-//session 
 
-async function authSession(req, res, next) {
-    try {
-        const to = req.headers.authorization;
-        if (!to) {
-            return res.status(400).send({ message: "token require" })
-        }
-        const token = to.substring(7);
-
-        const session = await sessionModel.findone({ token })
-
-        next()
-    } catch (error) {
-        return res.status(500).semd({ message: "internol error" })
-
-    }
-}
-
-module.exports = { authAdmin, authuser, authSession }
+module.exports = { authAdmin, authuser }
 
