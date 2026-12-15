@@ -11,7 +11,7 @@ async function post(req, res) {
         const { name, price, stock, category, status = "active" } = req.body
 
         if (!name || !price || !category) {
-            return res.status(400).send({ messgae: "name  price and category are require." })
+            return res.status(400).send({ message: "name  price and category are require." })
         }
 
         if (!mongoose.Types.ObjectId.isValid(category)) {
@@ -48,7 +48,7 @@ async function post(req, res) {
             image: "/" + req.file.filename,
         });
 
-        return res.status(201).send({ messgae: "prodect created.", prodect })
+        return res.status(201).send({ message: "prodect created.", prodect })
 
     } catch (error) {
         return res.status(500).send({ message: "internel error.", error })
@@ -77,7 +77,7 @@ async function show(req, res) {
             return res.status(404).send({ message: "not fond data" })
         }
 
-        return res.status(200).send({ messageL: "all data.", prodect })
+        return res.status(200).send({ message: "all data.", prodect })
 
     } catch (error) {
         return res.status(500).send({ message: "internel error", error })

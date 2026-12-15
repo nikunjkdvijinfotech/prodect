@@ -9,7 +9,7 @@ const router = express.Router()
 
 
 
-router.post("/registeradmin", authMiddleware.authAdmin, authcontroller.registerAdmin)
+router.post("/registeradmin",authMiddleware.authuser, authMiddleware.authAdmin, authcontroller.registerAdmin)
 router.post("/registeruser", authcontroller.ragisteruser)
 router.post("/login", authcontroller.userLogin)
 router.put("/update-password",authMiddleware.authuser,authcontroller.updatePassword)
