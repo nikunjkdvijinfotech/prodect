@@ -32,10 +32,13 @@ const userShema = new mongoose.Schema({
     otp: {
         type: String
     },
-resetOtpExpire:{
-    type:Date
-},
+    resetOtpExpire: {
+        type: Date
+    },
 
+    resetToken: {
+        type: String
+    }
 
 })
 

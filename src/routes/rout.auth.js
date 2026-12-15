@@ -15,7 +15,7 @@ router.post("/login", authcontroller.userLogin)
 router.put("/update-password",authMiddleware.authuser,authcontroller.updatePassword)
 
 
-router.get("/profile",authMiddleware.authuser,authcontroller.profile)
+// router.get("/profile",authMiddleware.authuser,authcontroller.profile)
 
 
 router.post("/forgatePassword",authcontroller.forgatePasword);

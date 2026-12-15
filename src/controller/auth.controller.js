@@ -198,10 +198,7 @@ async function forgatePasword(req, res) {
 
         const user = await userModel.findOne({ email });
         if (!user) {
-            // 404 nahi, same 200 message — jethi attacker ne khabar na pade!
-            return res.status(200).send({
-                message: "If this email is registered, OTP has been sent."
-            });
+            return res.status(200).send({ message: "If this email is registered, OTP has been sent." });
         }
 
         const otp = crypto.randomInt(100000, 1000000).toString();
@@ -209,15 +206,14 @@ async function forgatePasword(req, res) {
         user.resetOtpExpire = Date.now() + 5 * 60 * 1000;
         await user.save();
 
-        return res.status(200).send({
-            message: "If this email is registered, OTP has been sent.",
-            otp
-        });
+        return res.status(200).send({ message: "If this email is registered, OTP has been sent.", otp });
 
     } catch (error) {
         return res.status(500).send({ message: "internol error.", error })
     }
 }
+
+//veriyfy OTP
 
 async function verifyotp(req, res) {
     try {
@@ -236,14 +232,16 @@ async function verifyotp(req, res) {
         if (user.resetOtpExpire < Date.now()) {
             return res.status(400).send({ message: "OTP expired." })
         }
-        user.otp = undefined;
-        user.resetOtpExpire = undefined;
-        await user.save();
 
         const resetToken = jwt.sign({
             id: user._id,
             purpose: "reset-password"
         }, process.env.JWT_PRIVET_KEY, { expiresIn: "5m" })
+
+        user.otp = undefined;
+        user.resetOtpExpire = undefined;
+        user.resetToken = resetToken;
+        await user.save();
 
         return res.status(200).send({ message: "Otp verified", resetToken });
 
@@ -253,20 +251,26 @@ async function verifyotp(req, res) {
     }
 }
 
+//change password
 async function changePassword(req, res) {
     try {
-        const Token = req.headers.authorization;
-        if (!Token || !Token.startsWith("Bearer ")) {
-            return res.status(401).send({ message: "Reset token require." });
+        const { token } = req.body || {};
+        if (!token) {
+            return res.status(400).send({ message: "token require." });
         }
-        const token = Token.substring(7);
+
+
 
         const decoded = jwt.verify(token, process.env.JWT_PRIVET_KEY);
+
         if (decoded.purpose !== "reset-password") {
             return res.status(401).send({ message: "Invalid reset token." });
         }
 
-        const { newpassword } = req.body || {};
+
+
+
+        const { newpassword } = req.body
         if (!newpassword) {
             return res.status(400).send({ message: "password require." });
         }
@@ -276,7 +280,12 @@ async function changePassword(req, res) {
             return res.status(404).send({ message: "user not found." });
         }
 
+        if (user.resetToken !== token) {// chack ,not use second time
+            return res.status(400).send({ message: "token already use." });
+        }
+
         user.password = await bcrypt.hash(newpassword, 10);
+        user.resetToken = undefined;
         await user.save();
 
         return res.status(200).send({ message: "password change successfully!" });
@@ -290,4 +299,4 @@ async function changePassword(req, res) {
 
 
 
-module.exports = { registerAdmin, userLogin, ragisteruser, updatePassword, profile, forgatePasword, verifyotp, changePassword }
+module.exports = { registerAdmin, userLogin, ragisteruser, updatePassword, forgatePasword, verifyotp, changePassword }
