@@ -16,7 +16,7 @@ const orderItemSchema = new mongoose.Schema({
         type: Number,
         required: true,
     },
-});
+}, { _id: false });
 
 
 
@@ -42,5 +42,5 @@ const oderSchema = new mongoose.Schema({
         default: "pending"
     }
 })
-const oderModel=mongoose.model("oder",oderSchema)
-module.exports=oderModel
+const oderModel = mongoose.model("oder", oderSchema)
+module.exports = oderModel
