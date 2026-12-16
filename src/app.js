@@ -3,6 +3,7 @@ const cookiseparser=require("cookie-parser")
 const routerauth=require("./routes/rout.auth")
 const routeControler=require("./routes/route.category")
 const routeProdect=require("./routes/route.prodect")
+const routerOder=require("./routes/oder.routes")
 
 
 
@@ -23,6 +24,8 @@ app.use("/api/cat",routeControler)
 
 //prodect
 app.use("/api/pro",routeProdect)
+
+app.use("/api/oder",routerOder)
 
 
 
