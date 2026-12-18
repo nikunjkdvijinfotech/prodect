@@ -6,23 +6,18 @@ const paymentSchema = mongoose.Schema({
     user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "user",
-        require: true,
+        required: true,
     },
     order: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: oder,
-        require: true,
+        ref: "oder",
+        required: true,
     },
 
     receiptNo: {
         type: String,
-        require: true,
-        unique: true,
-    },
-    payId: {
-        type: String,
         required: true,
-        unique: true
+        unique: true,
     },
     stripeSessionId: {
         type: String,
@@ -38,7 +33,7 @@ const paymentSchema = mongoose.Schema({
     },
     paymentStatus: {
         type: String,
-        enum: ["paid", "failed", "refunded"],
+        enum: ["pending","paid", "failed", "refunded"],
         default: "paid",
     },
 },{timestamps:true})
