@@ -36,6 +36,7 @@ const oderSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
+    //order nu status che 
     status: {
         type: String,
         enum: ["pending", "confirmed", "shipped", "delivered", "cancelled"],
