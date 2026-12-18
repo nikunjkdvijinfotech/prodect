@@ -4,7 +4,8 @@ const jwt = require("jsonwebtoken")
 const crypto = require("crypto")
 const sessionModel = require("../model/session.model")
 const mongoose = require("mongoose")
-const { query } = require("../routes/route.category")
+const { decode } = require("punycode")
+
 
 // registerAdmin
 
@@ -100,8 +101,6 @@ async function ragisteruser(req, res) {
 }
 
 //userlogin
-
-
 async function userLogin(req, res) {
 
     const { username, email, password } = req.body;
@@ -123,21 +122,34 @@ async function userLogin(req, res) {
             message: "invalid password"
         })
     }
+    // access token...............
+
     const token = jwt.sign({
         id: user._id,
         role: user.role
     }, process.env.JWT_PRIVET_KEY,
-        { expiresIn: "1d" }
+        { expiresIn: "2m" }
+    );
+
+    // JWT_REFRESH_KEY..............
+
+    const refreshtoken = jwt.sign({
+        id: user._id,
+        role: user.role,
+    }, process.env.JWT_REFRESH_KEY,
+        { expiresIn: "7d" }
     );
 
     await sessionModel.create({
         userid: user._id,
         token: token,
-        expiresAt: Date.now() + 24 * 60 * 60 * 1000
+        refreshToken: refreshtoken,
+        expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
     })
+
     //  res.cookise.tpken
 
-    return res.status(200).send({ message: "login ", token })
+    return res.status(200).send({ message: "login ", token, refreshtoken })
 }
 
 
@@ -179,22 +191,22 @@ async function updatePassword(req, res) {
 
 //  watch profile
 
-// async function profile(req, res) {
+async function profile(req, res) {
 
-//     try {
-//         const user = await userModel.findById(req.user.id).select("-password");
+    try {
+        const user = await userModel.findById(req.user.id).select("-password -otp -resetOtpExpire -resetToken");
 
-//         if (!user) {
-//             return res.status(404).send({ message: "user not found" })
-//         }
+        if (!user) {
+            return res.status(404).send({ message: "user not found" })
+        }
 
-//         res.status(200).send({ user });
+        res.status(200).send({ user });
 
 
-//     } catch (error) {
-//         return res.status(500).send({ message: "server error...", error })
-//     }
-// }
+    } catch (error) {
+        return res.status(500).send({ message: "server error...", error })
+    }
+}
 
 //forgatepassword
 
@@ -320,7 +332,7 @@ async function logout(req, res) {
             query = { token: req.token };
         }
 
-        const deleted = await sessionModel.findOneAndDelete( query);
+        const deleted = await sessionModel.findOneAndDelete(query);
         if (!deleted) {
             return res.status(404).send({ message: "session not found." })
         }
@@ -333,4 +345,45 @@ async function logout(req, res) {
 }
 
 
-module.exports = { registerAdmin, userLogin, ragisteruser, updatePassword, forgatePasword, verifyotp, changePassword, logout }
+async function getrefreshToken(req, res) {
+    const { refreshtoken } = req.body;
+
+    try {
+
+        if (!refreshtoken) {
+            return res.status(401).send({ message: "refresToken  isrequired." })
+        }
+        const decoded = jwt.verify(refreshtoken, process.env.JWT_REFRESH_KEY)
+
+         const session = await sessionModel.findOne({
+            refreshToken: refreshtoken,
+            userid: decoded.id
+        })
+
+        if (!session || session.expiresAt < Date.now()) {
+            return res.status(401).send({ message: "Session expired or logged out." })
+        }
+
+
+        const newToken = jwt.sign({
+            id: decoded.id,
+            role: decoded.role
+        }, process.env.JWT_PRIVET_KEY, { expiresIn: "2m" })
+        session.token = newToken;
+        await session.save()
+
+
+        return res.status(200).send({ message: "token created sucsessfully...", token: newToken })
+
+    } catch (error) {
+        if (error.name === "TokenExpiredError" || error.name === "JsonWebTokenError") {
+            return res.status(401).send({ message: "Invalid or expired refresh token." })
+        }
+        return res.status(500).send({ message: "internel error." })
+    }
+}
+
+
+
+
+module.exports = { registerAdmin, userLogin, ragisteruser, updatePassword, profile, forgatePasword, verifyotp, changePassword, logout, getrefreshToken }

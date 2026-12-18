@@ -10,14 +10,18 @@ const sessionSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    refreshToken: {
+        type: String,
+        required: true,
+    },
     expiresAt: {
         type: Date,
         required: true,
-        index:{expires:0}
+        index: { expires: 0 }
     },
-},{ timestamps: true })
+}, { timestamps: true })
 
 
-const sessionModel=mongoose.model("session",sessionSchema);
+const sessionModel = mongoose.model("session", sessionSchema);
 
-module.exports=sessionModel
+module.exports = sessionModel

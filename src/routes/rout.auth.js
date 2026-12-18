@@ -13,9 +13,10 @@ router.post("/registeradmin",authMiddleware.authuser, authMiddleware.authAdmin, 
 router.post("/registeruser", authcontroller.ragisteruser)
 router.post("/login", authcontroller.userLogin)
 router.put("/update-password",authMiddleware.authuser,authcontroller.updatePassword)
+router.post("/new-token",authcontroller.getrefreshToken)
 
 
-// router.get("/profile",authMiddleware.authuser,authcontroller.profile)
+router.get("/profile",authMiddleware.authuser,authcontroller.profile)
 
 
 router.post("/forgatePassword",authcontroller.forgatePasword);
