@@ -40,6 +40,14 @@ const oderSchema = new mongoose.Schema({
         type: String,
         enum: ["pending", "confirmed", "shipped", "delivered", "cancelled"],
         default: "pending"
+    },
+    paymentStatus: {
+        type: String,
+        enum: ["pending", "paid", "failed"],
+        default: "pending"
+    },
+    paymentid: {
+        type: String
     }
 })
 const oderModel = mongoose.model("oder", oderSchema)

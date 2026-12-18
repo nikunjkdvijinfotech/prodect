@@ -4,6 +4,7 @@ const routerauth=require("./routes/rout.auth")
 const routeControler=require("./routes/route.category")
 const routeProdect=require("./routes/route.prodect")
 const routerOder=require("./routes/oder.routes")
+const routerPayment=require("./routes/payment.routes")
 
 
 
@@ -26,6 +27,9 @@ app.use("/api/cat",routeControler)
 app.use("/api/pro",routeProdect)
 
 app.use("/api/oder",routerOder)
+
+//payment
+app.use("/api/payment",routerPayment)
 
 
 
