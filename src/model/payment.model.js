@@ -13,7 +13,6 @@ const paymentSchema = mongoose.Schema({
         ref: "oder",
         required: true,
     },
-
     receiptNo: {
         type: String,
         required: true,
@@ -27,9 +26,6 @@ const paymentSchema = mongoose.Schema({
     transactionId: {
         type: String,
     },
-    refundId: {
-        type: String,
-    },
     amount: {
         type: Number,
         required: true
@@ -37,7 +33,7 @@ const paymentSchema = mongoose.Schema({
     paymentStatus: {
         type: String,
         enum: ["pending","paid", "failed", "refunded"],
-        default: "paid",
+        default: "pending",
     },
 },{timestamps:true})
 
