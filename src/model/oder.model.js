@@ -21,7 +21,7 @@ const orderItemSchema = new mongoose.Schema({
 
 
 const oderSchema = new mongoose.Schema({
-    user: {
+    user: {          
         type: mongoose.Schema.Types.ObjectId,
         ref: "user",
         required: true
@@ -44,7 +44,7 @@ const oderSchema = new mongoose.Schema({
     },
     paymentStatus: {
         type: String,
-        enum: ["pending", "paid", "failed"],
+        enum: ["pending", "paid", "failed", "refunded"],
         default: "pending"
     },
     paymentid: {

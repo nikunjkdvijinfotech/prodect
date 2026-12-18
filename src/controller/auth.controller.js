@@ -128,7 +128,7 @@ async function userLogin(req, res) {
         id: user._id,
         role: user.role
     }, process.env.JWT_PRIVET_KEY,
-        { expiresIn: "2m" }
+        { expiresIn: "1d" }
     );
 
     // JWT_REFRESH_KEY..............
@@ -272,7 +272,7 @@ async function verifyotp(req, res) {
     }
 }
 
-
+//change password
 async function changePassword(req, res) {
     try {
         const { token } = req.body || {};
@@ -344,7 +344,7 @@ async function logout(req, res) {
     }
 }
 
-
+//get  refresh token
 async function getrefreshToken(req, res) {
     const { refreshtoken } = req.body;
 

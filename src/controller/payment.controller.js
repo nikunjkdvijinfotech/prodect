@@ -1,6 +1,8 @@
 const Stripe = require("stripe");
+const crypto = require("crypto");
 const mongoose = require("mongoose");
 const oderModel = require("../model/oder.model")
+const paymentModel = require("../model/payment.model")
 
 const stripe = new Stripe(process.env.STRIPE_PRIVET_KEY)
 
@@ -29,7 +31,7 @@ async function createPayment(req, res) {
 
         // format
         const lineItems = order.items.map((item) => ({
-            price_data: {  
+            price_data: {
                 currency: "inr",
                 product_data: {
                     name: item.product?.name || "prodect",
@@ -80,8 +82,23 @@ async function paymentSuccess(req, res) {
             }
             order.paymentStatus = "paid";
             order.status = "confirmed";
+
+            let paySlip = await paymentModel.findOne({ stripeSessionId: id })
+            if (!paySlip) {
+                paySlip = await paymentModel.create({
+                    user: order.user,
+                    order: order._id,
+                    receiptNo: "REC-" + Date.now() + "-" + crypto.randomInt(1000, 9999),
+                    stripeSessionId: session.id,
+                    transactionId: session.payment_intent,
+                    amount: order.totalAmount,
+                    paymentStatus: "paid",
+                })
+            }
+
+
             await order.save();
-            return res.status(200).send({ message: "Payment Successful! Order Confirmed ✅", order });
+            return res.status(200).send({ message: "Payment Successful! Order Confirmed ✅", order, paySlip });
         }
 
         return res.status(400).send({ message: "Payment not completed." });
@@ -92,4 +109,16 @@ async function paymentSuccess(req, res) {
 
 
 
-module.exports = { createPayment, paymentSuccess }
+async function allReceipts(req, res) {
+
+    const { status="paid" } = req.body;
+    try {
+        const paySlip = await paymentModel.find({ paymentStatus: status }).populate("user", "name email phone -_id").populate("order", "items totalAmount address status")
+        return res.status(200).send({ message: "all receipts", paySlip })
+
+    } catch (error) {
+        return res.status(500).send({ message: "internol error.", error })
+    }
+}
+
+module.exports = { createPayment, paymentSuccess, allReceipts }
