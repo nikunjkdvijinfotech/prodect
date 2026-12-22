@@ -44,7 +44,7 @@ const oderSchema = new mongoose.Schema({
     },
     paymentStatus: {
         type: String,
-        enum: ["pending", "paid", "failed", "refunded"],
+        enum: ["pending", "paid", "failed"],
         default: "pending"
     },
     paymentid: {

@@ -2,13 +2,13 @@ const Stripe = require("stripe");
 const crypto = require("crypto");
 const mongoose = require("mongoose");
 const oderModel = require("../model/oder.model")
-const paymentModel = require("../model/payment.model")
+const paymentModel = require("../model/payment.model");
+const { status } = require("init");
 
 const stripe = new Stripe(process.env.STRIPE_PRIVET_KEY)
 
 
-//make link  from  payment
-
+//payment link make 
 async function createPayment(req, res) {
     try {
 
@@ -43,7 +43,7 @@ async function createPayment(req, res) {
 
 
         // payment page
-        const session = await stripe.checkout.sessions.create({
+        const session = await stripe.checkout.sessions.create({// checkout.session.create {aa  link make kare che} 
             mode: "payment",
             line_items: lineItems,
             success_url: "http://localhost:3000/api/payment/success?id={CHECKOUT_SESSION_ID}",
@@ -65,7 +65,7 @@ async function createPayment(req, res) {
 
 }
 
-
+// payment success
 async function paymentSuccess(req, res) {
     try {
         const { id } = req.query;
@@ -74,7 +74,7 @@ async function paymentSuccess(req, res) {
         }
 
         const session = await stripe.checkout.sessions.retrieve(id);
-
+        // stripe.checkout.sessions.retrieve { payment avel che ke nay te check  karva}
         if (session.payment_status === "paid") {
             const order = await oderModel.findOne({ paymentid: id });
             if (!order) {
@@ -107,11 +107,10 @@ async function paymentSuccess(req, res) {
     }
 }
 
-
-
+// all slip
 async function allReceipts(req, res) {
 
-    const { status="paid" } = req.body;
+    const { status = "paid" } = req.body;
     try {
         const paySlip = await paymentModel.find({ paymentStatus: status }).populate("user", "name email phone -_id").populate("order", "items totalAmount address status")
         return res.status(200).send({ message: "all receipts", paySlip })
@@ -121,4 +120,63 @@ async function allReceipts(req, res) {
     }
 }
 
-module.exports = { createPayment, paymentSuccess, allReceipts }
+//payment refund
+async function refundPayment(req, res) {
+
+    try {
+
+
+        const { orderid } = req.body;
+
+        if (!orderid || !mongoose.Types.ObjectId.isValid(orderid)) {
+            return res.status(400).send({ message: "valid  order id required." })
+        }
+
+        const payslip = await paymentModel.findOne({ order: orderid })
+
+        if (!payslip) {
+            return res.status(404).send({ message: "payment receipt not fond" })
+        }
+
+        if (payslip.paymentStatus === "refunded") {
+            return res.status(404).send({ message: "alredy refunded" })
+        }
+
+        if (payslip.paymentStatus !== "paid") {
+            return res.status(400).send({ message: "order payment not refund" })
+        }
+
+
+
+        const refund = await stripe.refunds.create({//stripe.refunds.create  {redymet function che je  refund nu kam kare ceh }
+            payment_intent: paySlip.transactionId,
+            reason: "REQUEST BY CUSTOMER"
+        });
+
+        paySlip.refundId = refund.id;
+        payslip.paymentStatus = "refunded";
+        await paySlip.save()
+
+
+        const order = await oderModel.findById(orderId);
+        if (order) {
+            order.paymentStatus = 'refunded';
+            await order.save();
+        }
+
+        return res.status(200).send({
+            message: "payment refunded successfully.",
+            paySlip,
+            refund: {
+                id: refundId,
+                status: refund.status,
+                amount: refund.amount / 100
+            }
+        })
+
+    }
+    catch (error) {
+        return res.status(500).send({ message: "internel error", error })
+    }
+}
+module.exports = { createPayment, paymentSuccess, allReceipts, refundPayment }
