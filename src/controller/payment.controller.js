@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const mongoose = require("mongoose");
 const oderModel = require("../model/oder.model")
 const paymentModel = require("../model/payment.model");
+const { status } = require("init");
 
 const stripe = new Stripe(process.env.STRIPE_PRIVET_KEY)
 
@@ -182,4 +183,30 @@ async function refundPayment(req, res) {
         });
     }
 }
-module.exports = { createPayment, paymentSuccess, allReceipts, refundPayment }
+
+
+//show  onliy pay bill , onliy user
+async function paybill(req, res) {
+    try {
+
+        const id = { user: req.user.id };
+
+        if (req.query.status) {
+            id.paymentStatus = req.query.status;
+        }
+
+        const paySlip = await paymentModel.find(id).populate("order", "item totalAmount address status")
+
+        return res.status(200).send({
+            message: "payment bill.",
+            paySlip
+        })
+
+    } catch (error) {
+        return res.status(500).send({ message: "internell error", error: error.message })
+    }
+
+}
+
+
+module.exports = { createPayment, paymentSuccess, allReceipts, refundPayment,paybill }
