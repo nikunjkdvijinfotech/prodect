@@ -26,6 +26,9 @@ const paymentSchema = mongoose.Schema({
     transactionId: {
         type: String,
     },
+    refundId: {
+        type: String,
+    },
     amount: {
         type: Number,
         required: true

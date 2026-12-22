@@ -10,5 +10,6 @@ router.get("/cancel", (req, res) => res.send({ message: "Payment cancelled" }));
 
 
 router.get("/payslip",auth.authuser,auth.authAdmin,paymentController.allReceipts)
+router.post("/refund",auth.authuser,auth.authAdmin,paymentController.refundPayment)
 
 module.exports = router;

@@ -3,7 +3,6 @@ const crypto = require("crypto");
 const mongoose = require("mongoose");
 const oderModel = require("../model/oder.model")
 const paymentModel = require("../model/payment.model");
-const { status } = require("init");
 
 const stripe = new Stripe(process.env.STRIPE_PRIVET_KEY)
 
@@ -139,36 +138,36 @@ async function refundPayment(req, res) {
         }
 
         if (payslip.paymentStatus === "refunded") {
-            return res.status(404).send({ message: "alredy refunded" })
+            return res.status(400).send({ message: "alredy refunded" })
         }
 
-        if (payslip.paymentStatus !== "paid") {
+        if (payslip.paymentStatus !== "paid" || !payslip.transactionId) {
             return res.status(400).send({ message: "order payment not refund" })
         }
 
 
 
         const refund = await stripe.refunds.create({//stripe.refunds.create  {redymet function che je  refund nu kam kare ceh }
-            payment_intent: paySlip.transactionId,
-            reason: "REQUEST BY CUSTOMER"
+            payment_intent: payslip.transactionId,
+            reason: "requested_by_customer"
         });
 
-        paySlip.refundId = refund.id;
+        payslip.refundId = refund.id;
         payslip.paymentStatus = "refunded";
-        await paySlip.save()
+        await payslip.save()
 
 
-        const order = await oderModel.findById(orderId);
+        const order = await oderModel.findById(orderid);
         if (order) {
-            order.paymentStatus = 'refunded';
+            order.paymentStatus = "refunded";
             await order.save();
         }
 
         return res.status(200).send({
             message: "payment refunded successfully.",
-            paySlip,
+            payslip,
             refund: {
-                id: refundId,
+                id: refund.id,
                 status: refund.status,
                 amount: refund.amount / 100
             }
@@ -176,7 +175,11 @@ async function refundPayment(req, res) {
 
     }
     catch (error) {
-        return res.status(500).send({ message: "internel error", error })
+        console.log(error);
+        return res.status(500).send({
+            message: "internel error", error: error.message
+
+        });
     }
 }
 module.exports = { createPayment, paymentSuccess, allReceipts, refundPayment }
