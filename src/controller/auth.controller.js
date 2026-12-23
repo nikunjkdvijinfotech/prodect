@@ -368,7 +368,7 @@ async function getrefreshToken(req, res) {
         const newToken = jwt.sign({
             id: decoded.id,
             role: decoded.role
-        }, process.env.JWT_PRIVET_KEY, { expiresIn: "2m" })
+        }, process.env.JWT_PRIVET_KEY, { expiresIn: "1d" })
         session.token = newToken;
         await session.save()
 
